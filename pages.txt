@@ -1,0 +1,63 @@
+home
+about
+team - grid, details
+testimonials  
+pricing
+faq
+404 error
+500 error
+coming soon
+services
+shop
+products with sidebar
+cart
+checkout
+news/blogs
+contact
+
+
+MORPHO USB 15 MTR  
+PRESS EXIT   
+REMOTE KIT 
+STARTEK TYPE C  
+STARTEK USB  
+THIN CARD  
+TOP-1733R  
+Z203  
+Z20T  
+Z213 
+Z300AC 
+Z305W 
+Z6N
+
+
+
+const http = require('https');
+
+const options = {
+	method: 'GET',
+	hostname: 'restcountries-v1.p.rapidapi.com',
+	port: null,
+	path: '/callingcode/57',
+	headers: {
+		'x-rapidapi-key': '077a7a5881mshb1287371b47d05dp1e1754jsnd554ab2ade9f',
+		'x-rapidapi-host': 'restcountries-v1.p.rapidapi.com'
+	}
+};
+
+const req = http.request(options, function (res) {
+	const chunks = [];
+
+	res.on('data', function (chunk) {
+		chunks.push(chunk);
+	});
+
+	res.on('end', function () {
+		const body = Buffer.concat(chunks);
+		console.log(body.toString());
+	});
+});
+
+req.end();
+
+

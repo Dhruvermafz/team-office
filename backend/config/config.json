@@ -1,0 +1,23 @@
+{
+  "development": {
+    "username": "u690099781_root",
+    "password": "teamOffice@2024",
+    "database": "u690099781_teamoffice",
+    "host": "193.203.184.164",
+    "dialect": "mysql"
+  },
+  "test": {
+    "username": "u690099781_root",
+    "password": "teamOffice@2024",
+    "database": "u690099781_teamoffice",
+    "host": "193.203.184.164",
+    "dialect": "mysql"
+  },
+  "production": {
+    "username": "u690099781_root",
+    "password": "teamOffice@2024",
+    "database": "u690099781_teamoffice",
+    "host": "193.203.184.164",
+    "dialect": "mysql"
+  }
+}
