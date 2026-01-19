@@ -13,28 +13,31 @@ import SearchBar from "./SearchBar";
 import HeaderTop from "../HomePage/HeaderTop";
 
 const NavbarN = () => {
-  const { isAuthenticated, login, logout, user } = useContext(AuthContext);
+  const { isAuthenticated, logout, user } = useContext(AuthContext);
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [categories, setCategories] = useState([]);
-  const [cartItems, setCartItems] = useState(0); // Local state for cart items count
-  const [wishlistItems, setWishlistItems] = useState(0); // Local state for wishlist items count
+  const [cartItems, setCartItems] = useState(0);
+  const [wishlistItems, setWishlistItems] = useState(0);
   const dispatch = useDispatch();
   const token = localStorage.getItem("token");
 
-  const handleSearch = () => {
-    setIsSearchVisible(!isSearchVisible); // Toggle search input visibility
+  const handleSearchToggle = () => {
+    setIsSearchVisible((prev) => !prev);
   };
 
-  const handleClick = () => {
-    window.scrollTo(0, 0);
+  const handleScrollTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   useEffect(() => {
     const loadCategories = async () => {
-      const categories = await dispatch(fetchCategories());
-      setCategories(categories); // Set the categories directly
+      try {
+        const categories = await dispatch(fetchCategories());
+        setCategories(categories || []);
+      } catch (error) {
+        console.error("Error loading categories:", error);
+      }
     };
-
     loadCategories();
   }, [dispatch]);
 
@@ -44,14 +47,11 @@ const NavbarN = () => {
         const response = await axios.get(`${API_URL}/cart`, {
           headers: { Authorization: `${token}` },
         });
-
-        console.log("Cart API Response:", response.data); // Debugging
-
-        const count = response.data?.carts[0]?.items?.length ?? 0; // Safely access items length
+        const count = response.data?.carts?.[0]?.items?.length ?? 0;
         setCartItems(count);
       } catch (error) {
         console.error("Error fetching cart items:", error);
-        setCartItems(0); // Fallback value
+        setCartItems(0);
       }
     };
 
@@ -60,258 +60,243 @@ const NavbarN = () => {
         const response = await axios.get(`${API_URL}/wishlist`, {
           headers: { Authorization: `${token}` },
         });
-
-        console.log("Wishlist API Response:", response.data.products); // Debugging
-
-        const count = response.data?.products?.length ?? 0; // Safely access wishlist length
+        const count = response.data?.products?.length ?? 0;
         setWishlistItems(count);
       } catch (error) {
         console.error("Error fetching wishlist items:", error);
-        setWishlistItems(0); // Fallback value
+        setWishlistItems(0);
       }
     };
 
-    fetchCartItemsCount();
-    fetchWishlistItemsCount();
-  }, [token]);
+    if (isAuthenticated && token) {
+      fetchCartItemsCount();
+      fetchWishlistItemsCount();
+    }
+  }, [isAuthenticated, token]);
 
-  // Hide search bar when scrolling
   useEffect(() => {
     const handleScroll = () => {
-      setIsSearchVisible(false); // Always hide the search bar on scroll
+      setIsSearchVisible(false);
     };
-
     window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll); // Clean up the event listener
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
-    <>
-      <div
-        className="container-fluid"
-        style={{ maxWidth: "100%", padding: "0", backgroundColor: "white" }}
-      >
-        <hr className="handle_hr" />
-        <div className="bottomNav">
-          <div className="container d-none d-lg-block py-lg-3">
-            <div className="row align-items-center justify-content-center">
-              <div className="col-md-3">
-                <Link to="/">
-                  <img src={logo} alt="Brand logo" className="brand-logo" />
-                </Link>
-              </div>
-              <div className="col-md-6 text-center">
-                <SearchBar />
-              </div>
-              <div className="col-md-3 text-end">
-                <div className="cart_icon">
-                  <ul>
-                    <li className="list-inline-item me-4">
-                      {/* User dropdown */}
-                      {isAuthenticated ? (
-                        <div className="dropdown">
-                          <a
-                            className="hdr-user dropdown-toggle"
-                            href="#"
-                            role="button"
-                            id="userDropdown"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                          >
-                            <img
-                              className="rounded-circle"
-                              width="32"
-                              src={avatar}
-                              alt="User Avatar"
-                            />
-                          </a>
-                          <ul
-                            className="dropdown-menu dropdown-menu-end"
-                            aria-labelledby="userDropdown"
-                          >
-                            <h6 className="dropdown-header">Welcome User!</h6>
-                            <li>
-                              <a
-                                className="dropdown-item"
-                                href={`/u/${user?.id}`}
-                              >
-                                <i className="bx bx-user-circle text-muted fs-18 align-middle me-1"></i>
-                                Profile
-                              </a>
-                            </li>
-                            <li>
-                              <a
-                                className="dropdown-item"
-                                href={`/u/${user?.id}/orders`}
-                              >
-                                <i className="bx bx-message-dots text-muted fs-18 align-middle me-1"></i>
-                                Your Orders
-                              </a>
-                            </li>
-                            <li>
-                              <a className="dropdown-item" href="/pricing">
-                                <i className="bx bx-wallet text-muted fs-18 align-middle me-1"></i>
-                                Pricing
-                              </a>
-                            </li>
-                            <li>
-                              <a className="dropdown-item" href="/faqs">
-                                <i className="bx bx-help-circle text-muted fs-18 align-middle me-1"></i>
-                                Help
-                              </a>
-                            </li>
-                            <li>
-                              <a className="dropdown-item" href="/settings">
-                                <i className="bx bx-lock text-muted fs-18 align-middle me-1"></i>
-                                Settings
-                              </a>
-                            </li>
-                            <div className="dropdown-divider my-1"></div>
-                            <li>
-                              <a
-                                className="dropdown-item text-danger"
-                                href="#"
-                                onClick={logout}
-                              >
-                                <i className="bx bx-log-out fs-18 align-middle me-1"></i>
-                                Logout
-                              </a>
-                            </li>
-                          </ul>
-                        </div>
-                      ) : (
-                        <div>
-                          {/* Display Login and Sign Up links if not authenticated */}
-                          <Link to="/signin" className="me-3">
-                            Sign In
-                          </Link>
-                          <Link to="/signup">Sign Up</Link>
-                        </div>
-                      )}
-                    </li>
+    <header className="header sticky-top">
+      <HeaderTop />
+      <div className="container-fluid">
+        <div className="header-main">
+          <div className="container d-flex align-items-center justify-content-between py-2">
+            {/* Logo */}
+            <Link to="/" onClick={handleScrollTop} className="logo-link">
+              <img src={logo} alt="Brand Logo" className="brand-logo" />
+            </Link>
 
-                    {/* Conditional rendering for Wishlist and CartIcon */}
-                    {isAuthenticated && (
-                      <>
-                        <li className="list-inline-item me-4">
-                          <a
-                            className="hdr-heart"
-                            href={`/u/${user?.id}/wishlist`}
-                          >
-                            <i
-                              className="fa-solid fa-heart"
-                              style={{ fontSize: "30px" }}
-                            >
-                              {wishlistItems > 0 && (
-                                <span className="wishlist-count">
-                                  {wishlistItems}
-                                </span>
-                              )}
-                            </i>
-                          </a>
-                        </li>
-                        <li className="list-inline-item">
-                          <a className="hdr-shopping" href="/cart">
-                            <CartIcon cartItems={cartItems} />
-                            {cartItems > 0 && (
-                              <span className="cart-count">{cartItems}</span>
-                            )}
-                          </a>
-                        </li>
-                      </>
-                    )}
-                  </ul>
-                </div>
-              </div>
+            {/* Search Bar (Hidden on mobile by default) */}
+            <div className="search-container d-none d-lg-block">
+              <SearchBar isVisible={isSearchVisible} />
             </div>
-          </div>
-          <hr className="handle_hr" />
-          <nav className="navbar navbar-expand-lg navbar-light py-1">
-            <div className="container-fluid">
+
+            {/* Mobile Search Toggle and Icons */}
+            <div className="header-icons d-flex align-items-center">
               <button
-                className="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarSupportedContent"
-                aria-controls="navbarSupportedContent"
-                aria-expanded="false"
-                aria-label="Toggle navigation"
+                className="search-toggle d-lg-none btn btn-link"
+                onClick={handleSearchToggle}
+                aria-label="Toggle search"
               >
-                <span className="navbar-toggler-icon"></span>
+                <i className="fa-solid fa-search"></i>
               </button>
-              <div
-                className="collapse navbar-collapse"
-                id="navbarSupportedContent"
-              >
-                <ul className="navbar-nav me-auto mb-2 mb-lg-0 justify-content-center w-100 ">
-                  <li className="nav-item">
-                    <a className="nav-link active" aria-current="page" href="/">
-                      Home
-                    </a>
-                  </li>
-                  <li className="nav-item dropdown">
-                    <a
-                      className="nav-link dropdown-toggle"
-                      href="#"
-                      id="navbarDropdown"
-                      role="button"
+
+              {isAuthenticated ? (
+                <div className="user-actions d-flex align-items-center">
+                  {/* User Dropdown */}
+                  <div className="dropdown me-3">
+                    <button
+                      className="btn dropdown-toggle"
+                      type="button"
+                      id="userDropdown"
                       data-bs-toggle="dropdown"
                       aria-expanded="false"
                     >
-                      Service
-                    </a>
+                      <img
+                        className="rounded-circle"
+                        width="32"
+                        height="32"
+                        src={avatar}
+                        alt="User Avatar"
+                      />
+                    </button>
                     <ul
-                      className="dropdown-menu"
-                      aria-labelledby="navbarDropdown"
+                      className="dropdown-menu dropdown-menu-end"
+                      aria-labelledby="userDropdown"
                     >
-                      {categories.map((category) => (
-                        <li key={category.id}>
-                          <a
-                            className="dropdown-item"
-                            href={`/store?cate=${category.slug}`}
-                          >
-                            {category.name}
-                          </a>
-                        </li>
-                      ))}
+                      <li>
+                        <h6 className="dropdown-header">
+                          Welcome, {user?.name || "User"}!
+                        </h6>
+                      </li>
+                      <li>
+                        <Link className="dropdown-item" to={`/u/${user?.id}`}>
+                          <i className="bx bx-user-circle me-1"></i> Profile
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          className="dropdown-item"
+                          to={`/u/${user?.id}/orders`}
+                        >
+                          <i className="bx bx-message-dots me-1"></i> Your
+                          Orders
+                        </Link>
+                      </li>
+                      <li>
+                        <Link className="dropdown-item" to="/pricing">
+                          <i className="bx bx-wallet me-1"></i> Pricing
+                        </Link>
+                      </li>
+                      <li>
+                        <Link className="dropdown-item" to="/faqs">
+                          <i className="bx bx-help-circle me-1"></i> Help
+                        </Link>
+                      </li>
+                      <li>
+                        <Link className="dropdown-item" to="/settings">
+                          <i className="bx bx-lock me-1"></i> Settings
+                        </Link>
+                      </li>
+                      <li>
+                        <hr className="dropdown-divider" />
+                      </li>
+                      <li>
+                        <button
+                          className="dropdown-item text-danger"
+                          onClick={logout}
+                        >
+                          <i className="bx bx-log-out me-1"></i> Logout
+                        </button>
+                      </li>
                     </ul>
-                  </li>
-                  <li className="nav-item">
-                    <a className="nav-link" href="/store">
-                      Our Store
-                    </a>
-                  </li>
-                  <li className="nav-item">
-                    <a className="nav-link" href="/aboutus">
-                      About
-                    </a>
-                  </li>
-                  <li className="nav-item">
-                    <a className="nav-link" href="/contact">
-                      Contact us
-                    </a>
-                  </li>
-                </ul>
-                <form className="d-flex d-lg-none">
-                  <input
-                    className="form-control me-2"
-                    type="search"
-                    placeholder="Search"
-                    aria-label="Search"
-                  />
-                  <button className="btn btn-outline-success" type="submit">
-                    Search
-                  </button>
-                </form>
-              </div>
+                  </div>
+
+                  {/* Wishlist */}
+                  <Link
+                    to={`/u/${user?.id}/wishlist`}
+                    className="icon-link me-3 position-relative"
+                  >
+                    <i className="fa-solid fa-heart fs-5"></i>
+                    {wishlistItems > 0 && (
+                      <span className="badge bg-danger rounded-circle">
+                        {wishlistItems}
+                      </span>
+                    )}
+                  </Link>
+
+                  {/* Cart */}
+                  <Link to="/cart" className="icon-link position-relative">
+                    <CartIcon cartItems={cartItems} />
+                    {cartItems > 0 && (
+                      <span className="badge bg-danger rounded-circle">
+                        {cartItems}
+                      </span>
+                    )}
+                  </Link>
+                </div>
+              ) : (
+                <div className="auth-links">
+                  <Link to="/signin" className="me-3">
+                    Sign In
+                  </Link>
+                  <Link to="/signup" className="btn btn-primary btn-sm">
+                    Sign Up
+                  </Link>
+                </div>
+              )}
             </div>
-          </nav>
+          </div>
+
+          {/* Mobile Search Bar */}
+          <div
+            className={`mobile-search d-lg-none ${
+              isSearchVisible ? "show" : ""
+            }`}
+          >
+            <SearchBar isVisible={isSearchVisible} />
+          </div>
         </div>
+
+        {/* Navigation */}
+        <nav className="navbar navbar-expand-lg navbar-light">
+          <div className="container-fluid">
+            <button
+              className="navbar-toggler"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#navbarSupportedContent"
+              aria-controls="navbarSupportedContent"
+              aria-expanded="false"
+              aria-label="Toggle navigation"
+            >
+              <span className="navbar-toggler-icon"></span>
+            </button>
+            <div
+              className="collapse navbar-collapse"
+              id="navbarSupportedContent"
+            >
+              <ul className="navbar-nav mx-auto mb-2 mb-lg-0">
+                <li className="nav-item">
+                  <Link className="nav-link" to="/" onClick={handleScrollTop}>
+                    Home
+                  </Link>
+                </li>
+                <li className="nav-item dropdown">
+                  <a
+                    className="nav-link dropdown-toggle"
+                    href="#"
+                    id="navbarDropdown"
+                    role="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                  >
+                    Services
+                  </a>
+                  <ul
+                    className="dropdown-menu"
+                    aria-labelledby="navbarDropdown"
+                  >
+                    {categories.map((category) => (
+                      <li key={category.id}>
+                        <Link
+                          className="dropdown-item"
+                          to={`/store?cate=${category.slug}`}
+                        >
+                          {category.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+                <li className="nav-item">
+                  <Link className="nav-link" to="/store">
+                    Our Store
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className="nav-link" to="/aboutus">
+                    About
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className="nav-link" to="/contact">
+                    Contact Us
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </nav>
       </div>
-    </>
+    </header>
   );
 };
 

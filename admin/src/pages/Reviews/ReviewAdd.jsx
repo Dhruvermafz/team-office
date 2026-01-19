@@ -1,43 +1,58 @@
 import React, { useState } from "react";
-import axios from "axios";
-import { API_URL } from "../../constants";
+import { useAddReviewMutation } from "../../api/reviewApi";
+import { useFetchStoreProductsQuery } from "../../api/productApi"; // For product selection
+import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 
 const ReviewAdd = () => {
   const [reviewTitle, setReviewTitle] = useState("");
   const [rating, setRating] = useState("");
   const [reviewMessage, setReviewMessage] = useState("");
+  const [productId, setProductId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const [addReview, { isLoading: isSubmitting }] = useAddReviewMutation();
+  const { data: productsData, isLoading: isProductsLoading } =
+    useFetchStoreProductsQuery(); // Fetch products for dropdown
+  const navigate = useNavigate();
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError("");
 
     // Validate fields
-    if (!reviewTitle || !rating || !reviewMessage) {
+    if (!reviewTitle || !rating || !reviewMessage || !productId) {
       setError("All fields are required.");
-      setLoading(false);
+      return;
+    }
+
+    if (
+      isNaN(parseInt(rating, 10)) ||
+      parseInt(rating, 10) < 1 ||
+      parseInt(rating, 10) > 5
+    ) {
+      setError("Rating must be a number between 1 and 5.");
       return;
     }
 
     try {
-      const response = await axios.post(`${API_URL}/review/add`, {
-        reviewTitle,
-        rating: parseInt(rating, 10), // Convert rating to number
-        reviewMessage,
-      });
+      await addReview({
+        title: reviewTitle,
+        rating: parseInt(rating, 10),
+        comment: reviewMessage,
+        productId,
+      }).unwrap();
 
-      if (response.status === 201 || response.status === 200) {
-        alert("Review added successfully!");
-        setReviewTitle("");
-        setRating("");
-        setReviewMessage("");
-      }
+      toast.success("Review added successfully!");
+      setReviewTitle("");
+      setRating("");
+      setReviewMessage("");
+      setProductId("");
+      navigate("/reviews"); // Navigate to reviews list
     } catch (err) {
-      setError(err.response?.data?.message || "Something went wrong!");
-    } finally {
-      setLoading(false);
+      console.error("Error adding review:", err);
+      setError(err.data?.message || "Failed to add review");
     }
   };
 
@@ -45,6 +60,7 @@ const ReviewAdd = () => {
     setReviewTitle("");
     setRating("");
     setReviewMessage("");
+    setProductId("");
     setError("");
   };
 
@@ -60,6 +76,31 @@ const ReviewAdd = () => {
               {error && <div className="alert alert-danger">{error}</div>}
               <form onSubmit={handleSubmit}>
                 <div className="row">
+                  {/* Product Selection */}
+                  <div className="col-lg-6">
+                    <div className="mb-3">
+                      <label htmlFor="product-id" className="form-label">
+                        Product
+                      </label>
+                      <select
+                        id="product-id"
+                        className="form-control"
+                        value={productId}
+                        onChange={(e) => setProductId(e.target.value)}
+                        disabled={isProductsLoading}
+                        required
+                      >
+                        <option value="">Select Product</option>
+                        {productsData?.products?.map((product) => (
+                          <option key={product.id} value={product.id}>
+                            {product.name}
+                          </option>
+                        ))}
+                      </select>
+                      {isProductsLoading && <p>Loading products...</p>}
+                    </div>
+                  </div>
+
                   {/* Review Title */}
                   <div className="col-lg-6">
                     <div className="mb-3">
@@ -127,9 +168,9 @@ const ReviewAdd = () => {
                       <button
                         type="submit"
                         className="btn btn-primary w-100"
-                        disabled={loading}
+                        disabled={isSubmitting || isProductsLoading}
                       >
-                        {loading ? "Submitting..." : "Add Review"}
+                        {isSubmitting ? "Submitting..." : "Add Review"}
                       </button>
                     </div>
                     <div className="col-lg-3">
@@ -137,6 +178,7 @@ const ReviewAdd = () => {
                         type="button"
                         className="btn btn-outline-secondary w-100"
                         onClick={handleReset}
+                        disabled={isSubmitting}
                       >
                         Reset
                       </button>

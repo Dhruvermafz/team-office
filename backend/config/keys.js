@@ -4,7 +4,7 @@ module.exports = {
     apiURL: `${process.env.BASE_API_URL}`,
     clientURL: process.env.CLIENT_URL || "http://localhost:3000",
   },
-  port: process.env.PORT || 4000,
+  port: process.env.PORT || 6000,
   jwt: {
     secret:
       process.env.JWT_SECRET ||

@@ -9,7 +9,7 @@ import "./assets/css/app.min.css";
 import { AuthProvider } from "./context/Socket/AuthContext";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { publicRoutes } from "./router/Routes";
+import { masterRoutes } from "./router/Routes";
 import LoadingIndicator from "./components/Common/LoadingIndicator.";
 import useDarkMode from "./utils/useDarkMode";
 function App() {
@@ -18,7 +18,7 @@ function App() {
   const { isDarkMode, toggleDarkMode } = useDarkMode(); // Use the hook for dark mode
 
   // Find the current route's name
-  const currentRoute = publicRoutes.find((route) =>
+  const currentRoute = masterRoutes.find((route) =>
     new RegExp(`^${route.path.replace(/:\w+/g, "\\w+")}$`).test(
       location.pathname
     )
@@ -49,7 +49,7 @@ function App() {
           {/* Display Loading Indicator during transitions */}
           {loading && <LoadingIndicator backdrop />}
           {/* Simulate loading when transitioning between pages */}
-          <Router onRouteChange={simulateRouteChange} />
+          <Router />
         </div>
         <Footer />
         <ToastContainer

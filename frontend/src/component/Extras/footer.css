@@ -1,121 +1,242 @@
-.footer-section {
-  margin-top: 50px;
-  background-color: whitesmoke;
-  padding: 40px 0 20px 0;
-  color: black;
-  font-family: arial;
+/* Global Reset and Font */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Roboto Serif", serif; /* Consistent with About page */
 }
 
+/* Footer Section */
+.footer-section {
+  background: linear-gradient(180deg, #f9f9f9 0%, #e8e8e8 100%); /* Subtle gradient for elegance */
+  padding: 60px 0 30px;
+  color: #333;
+}
+
+/* Footer Inner Grid */
 .footer_inner {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 50px;
-  font-family: Arial, Helvetica, sans-serif;
+  gap: 40px;
+  width: 90%;
+  margin: 0 auto;
+  max-width: 1200px; /* Constrain width for larger screens */
 }
 
+/* Footer Column 1 - Logo and Description */
 .footer-1 {
   display: flex;
   flex-direction: column;
+  gap: 20px;
 }
 
-.footer_logo {
-  /* background-color: white; */
-  padding: 10px 20px;
+.footer_logo img {
+  max-width: 150px; /* Adjust logo size */
+  height: auto;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1)); /* Subtle shadow for logo */
+}
+
+.footer-1 p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #555;
+  text-align: justify;
+}
+
+/* Footer Columns 2 and 3 - Links */
+.footer-2,
+.footer-3 {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.footer-section h2 {
+  font-size: 24px; /* Smaller, elegant heading */
+  font-weight: 700;
+  color: #1a1a1a;
+  position: relative;
+  padding-bottom: 10px;
+}
+
+.footer-section h2::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 40px;
+  height: 3px;
+  background-color: #4d0186; /* Brand color underline */
+}
+
+.footer_inner ul {
+  list-style: none;
+  padding: 0;
+}
+
+.footer_inner ul li {
+  margin: 12px 0;
+}
+
+.footer_inner ul li a {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer_inner ul li a:hover {
+  color: #4d0186; /* Brand color on hover */
+}
+
+/* Footer Column 2 - Contact Info */
+.footer-2 p {
+  font-size: 16px;
+  color: #555;
+  margin-top: 10px;
 }
 
 .col-social {
   display: flex;
-  gap: 15px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.col-social svg {
+  width: 24px;
+  height: 24px;
+  fill: #4d0186; /* Brand color for icons */
+  transition: transform 0.3s ease;
+}
+
+.col-social svg:hover {
+  transform: scale(1.1); /* Subtle hover effect */
 }
 
 .col-social p {
-  font-size: 15px;
+  font-size: 16px;
+  color: #333;
+  margin: 0;
 }
 
-.footer-section h2 {
-  font-size: 31px;
-  color: black;
-}
-
-.footer_inner ul li {
-  list-style: none;
-  margin: 11px 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.footer_inner ul li a {
-  color: black;
-  margin: 5px 0;
-}
-
-.footer_inner ul {
-  padding: 0 !important;
-}
-
-.footer-input input {
-  margin: 10px 0;
-  height: 45px;
-  padding: 12px 10px;
-  border: none;
-  outline: none;
-}
-
-/*********************** bootom footer ********************/
-.copy-footer {
+/* Footer Column 4 - Social Icons */
+.footer-4 {
   display: flex;
-  justify-content: space-evenly;
-  align-items: center;
-}
-.footer-section hr {
-  background-color: black;
-  border-top: none;
-}
-.copyFooter-right a {
-  font-size: 25px;
-  text-decoration: none;
-  color: black;
-  padding-left: 10px;
-}
-.copyFooter-right p {
-  margin: auto 0;
-  font-size: 17px;
+  flex-direction: column;
+  gap: 15px;
 }
 
 .copyFooter-right {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 15px;
 }
 
-.copyFooter-right a:hover {
-  color: black;
+.copyFooter-right p {
+  font-size: 16px;
+  color: #333;
+  margin: 0;
 }
 
-/*************************** Start Media Query ****************************/
+.social-icon-new a {
+  font-size: 24px;
+  color: #4d0186; /* Brand color for social icons */
+  text-decoration: none;
+  margin: 0 10px;
+  transition: color 0.3s ease, transform 0.3s ease;
+}
 
-/* For large screens (desktops) */
+.social-icon-new a:hover {
+  color: #5e01a3; /* Lighter brand color on hover */
+  transform: scale(1.1);
+}
+
+/* Bottom Footer */
+.footer-section hr {
+  border: none;
+  height: 1px;
+  background-color: #ccc;
+  margin: 40px 0 20px;
+  width: 90%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.copy-footer {
+  text-align: center;
+  width: 90%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.copyFooter-left p {
+  font-size: 14px;
+  color: #555;
+}
+
+.copyFooter-left a {
+  color: #4d0186;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.copyFooter-left a:hover {
+  color: #5e01a3;
+}
+
+/* Responsive Design */
 @media (max-width: 1200px) {
   .footer_inner {
     grid-template-columns: repeat(3, 1fr);
-    gap: 40px;
+    gap: 30px;
   }
 }
 
-/* For medium screens (tablets) */
 @media (max-width: 768px) {
   .footer_inner {
     grid-template-columns: repeat(2, 1fr);
-    gap: 30px;
+    gap: 25px;
   }
-  .copy-footer {
-    flex-direction: column;
+
+  .footer-section h2 {
+    font-size: 20px;
+  }
+
+  .footer_logo img {
+    max-width: 120px;
   }
 }
 
-/* For small screens (mobile) */
 @media (max-width: 480px) {
   .footer_inner {
     grid-template-columns: 1fr;
     gap: 20px;
+  }
+
+  .footer-1 p,
+  .footer-2 p,
+  .footer_inner ul li a,
+  .col-social p {
+    font-size: 14px;
+  }
+
+  .footer-section h2 {
+    font-size: 18px;
+  }
+
+  .copyFooter-right {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .social-icon-new {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
   }
 }
